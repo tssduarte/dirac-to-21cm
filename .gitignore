@@ -25,3 +25,4 @@ figuras/*.png
 figuras/*_vetor.pdf
 figuras/*.pdf
 !figuras/espectros_hi4pi.pdf
+!figuras/espectros_hi4pi_orientacao.pdf

@@ -8,6 +8,9 @@ abstract: >-
 type: software
 url: "https://github.com/tssduarte/dirac-to-21cm"
 repository-code: "https://github.com/tssduarte/dirac-to-21cm"
+version: "1.1.0"
+date-released: "2026-12-11"
+license: MIT
 authors:
   - family-names: "da Costa Neto"
     given-names: "José Crisanto"

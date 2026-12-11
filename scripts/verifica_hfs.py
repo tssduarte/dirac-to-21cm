@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
-"""Verifica numericamente Delta E_hfs, A_10 e C a partir de constantes CODATA."""
-import math
+"""Verifica numericamente Delta E_hfs, A_10 e C a partir de constantes CODATA.
+
+A_10 e C saem de scripts/constantes.py (g_e = 2, nu_0 medido). O valor
+2.869e-15 e o C tabulado 1.823e18 aparecem só como comparação.
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from constantes import A10_CITADO, A10_S, C_COL, C_TABULADO, C_column
 
 # CODATA 2018 / valores usados no artigo
 alpha = 7.2973525693e-3
@@ -36,18 +44,11 @@ for label, ge, mr in [
     print(f"{label:28s}  {dE/e*1e6:8.5f} ueV   {nu/1e6:10.3f} MHz   {ppm:+7.0f} ppm")
 print(f"{'experimental':28s}  {h*nu_exp/e*1e6:8.5f} ueV   {nu_exp/1e6:10.3f} MHz")
 
-# A_10 (dipolo magnetico, ordem de grandeza com |mu|~mu_B)
-mu_B = e * h / (4 * math.pi * m_e)
-# formula do artigo: 16 pi^3 nu0^3 mu0 / (3 h c^3) |mu|^2
-# valor padrao citado: 2.869e-15 s^-1
-A10 = 2.869e-15
-C = 32 * math.pi * k_B * nu_exp**2 / (3 * h * c**3 * A10)
-# converter para cm^-2 (K km/s)^-1:  * 1e-4 (m->cm)^2 wait
-# N_HI [cm^-2] = C_SI * int T dv_SI
-# dv in km/s = dv_SI / 1e3; T in K
-# C_paper = C_SI * 1e3  in m^-2 (K km/s)^-1, then *1e-4 for cm^-2
-C_m2 = C * 1e3
-C_cm2 = C_m2 * 1e-4
 print("\n=== radio ===")
-print(f"A_10 = {A10:.3e} s^-1")
-print(f"C    = {C_cm2:.4e} cm^-2 (K km/s)^-1")
+print(f"A_10 (g_e=2, calculado) = {A10_S:.4e} s^-1")
+print(f"A_10 citado 2.869e-15   = {A10_CITADO:.4e} s^-1"
+      f"   diferenca {(A10_S - A10_CITADO) / A10_CITADO * 100:+.3f} %")
+print(f"C    (deste A_10)       = {C_COL:.4e} cm^-2 (K km/s)^-1")
+print(f"C    se A_10=2.869e-15  = {C_column(A10_CITADO):.4e}")
+print(f"C    tabulado           = {C_TABULADO:.4e}"
+      f"   este calculo fica {(C_COL - C_TABULADO) / C_TABULADO * 100:+.3f} %")
