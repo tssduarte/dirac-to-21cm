@@ -14,13 +14,12 @@ Roteiros que reproduzem os resultados numéricos e a figura observacional de
 Cite o artigo. Para referir-se ao código em si, use também este repositório:
 
 A lista de autores do código está em `CITATION.cff` (a mesma de `.zenodo.json`).
-Dois nomes dessa lista ainda dependem de decisão do grupo antes do depósito.
 
 ```bibtex
 @software{dirac21cm,
   title   = {dirac-to-21cm: da equação de Dirac à densidade em coluna de HI},
   year    = {2026},
-  version = {1.1.0},
+  version = {1.1.1},
   url     = {https://github.com/tssduarte/dirac-to-21cm}
 }
 ```
@@ -102,13 +101,13 @@ HI4PI testa a extração, a janela e as unidades.
 
 ## Depósito no Zenodo
 
-Esta árvore, na etiqueta `v1.1.0`, é a versão a depositar. O DOI ainda não
+Esta árvore, na etiqueta `v1.1.1`, é a versão a depositar. O DOI ainda não
 existe: ele é atribuído pelo Zenodo no momento da publicação, e não deve ser
-inventado.
+inventado. A etiqueta `v1.1.0` ficou com a lista de autores anterior.
 
-1. Confirme a lista de autores em `CITATION.cff` e `.zenodo.json`.
+1. A lista de autores está em `CITATION.cff` e `.zenodo.json`.
 2. No Zenodo, habilite o repositório GitHub (ou envie um *New upload* apontando
-   para a etiqueta `v1.1.0`). A licença já está em `LICENSE` e em `.zenodo.json`.
+   para a etiqueta `v1.1.1`). A licença já está em `LICENSE` e em `.zenodo.json`.
 3. Publique. Substitua o placeholder `10.5281/zenodo.XXXXXXX` do artigo pelo
    DOI que o Zenodo devolver.
 

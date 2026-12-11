@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+Ricardo G. Oliveira e Caio Fábio Teixeira Correia saem de `CITATION.cff` e de `.zenodo.json`. A etiqueta a depositar é `v1.1.1`. A etiqueta `v1.1.0` conserva a lista anterior e não deve ser a versão publicada no Zenodo.
+
 ## 1.1.0
 
 Correções da análise de HI pedidas na revisão.

@@ -8,7 +8,7 @@ abstract: >-
 type: software
 url: "https://github.com/tssduarte/dirac-to-21cm"
 repository-code: "https://github.com/tssduarte/dirac-to-21cm"
-version: "1.1.0"
+version: "1.1.1"
 date-released: "2026-12-11"
 license: MIT
 authors:
@@ -24,7 +24,3 @@ authors:
     given-names: "Jefferson Soares"
   - family-names: "Coelho"
     given-names: "Hugo Rodrigues"
-  - family-names: "Oliveira"
-    given-names: "Ricardo G."
-  - family-names: "Correia"
-    given-names: "Caio Fábio Teixeira"
