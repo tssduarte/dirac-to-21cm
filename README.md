@@ -9,17 +9,18 @@ Roteiros que reproduzem os resultados numéricos e a figura observacional de
 > didático da teoria relativística à radioastronomia*. Submetido à Revista
 > Brasileira de Ensino de Física.
 
+A versão `v1.2.0` é a que gera a Tabela 1, a Tabela 2 e a Figura 6 do artigo.
+
 ## Como citar
 
-Cite o artigo. Para referir-se ao código em si, use também este repositório:
-
+Cite o artigo. Para referir-se ao código em si, use também este repositório.
 A lista de autores do código está em `CITATION.cff` (a mesma de `.zenodo.json`).
 
 ```bibtex
 @software{dirac21cm,
   title   = {dirac-to-21cm: da equação de Dirac à densidade em coluna de HI},
   year    = {2026},
-  version = {1.1.1},
+  version = {1.2.0},
   url     = {https://github.com/tssduarte/dirac-to-21cm}
 }
 ```
@@ -28,10 +29,11 @@ A lista de autores do código está em `CITATION.cff` (a mesma de `.zenodo.json`
 
 | Arquivo | O que reproduz |
 |---|---|
-| `scripts/verifica_hfs.py` | $\Delta E_{\mathrm{hfs}}$, $A_{10}$ e a constante $\mathcal{C}$, a partir de constantes CODATA (Tabela 1 do artigo) |
-| `scripts/atividade_nhi.py` | atividade computacional: convenção rádio, $\int T_B\,dv$ e $N_{\mathrm{HI}}=\mathcal{C}\int T_B\,dv$ (Seção 7) |
-| `scripts/constantes.py` | $\mathcal{C}$ único, com $A_{10}$ calculado ($g_e=2$) |
-| `scripts/extract_hi4pi_sightlines.py` | espectros das duas linhas de visada, Figura 6 e Tabela 2 |
+| `scripts/verifica_hfs.py` | $\Delta E_{\mathrm{hfs}}$ (Tabela 1), os dois termos omitidos em forma fechada, $A_{10}$ e $\mathcal{C}$, a partir de constantes CODATA |
+| `scripts/atividade_nhi.py` | as etapas da atividade (Seção 7), para o perfil sintético, para as duas linhas de visada do artigo ou para outro ponto de um cubo |
+| `scripts/extract_hi4pi_sightlines.py` | Figura 6 e Tabela 2 |
+| `scripts/hi4pi.py` | leitura, janela, máscara, ruído e comparação com o mapa, comuns aos dois roteiros de dados |
+| `scripts/constantes.py` | $A_{10}$ calculado ($g_e=2$) e o valor único de $\mathcal{C}$ |
 
 ## Uso
 
@@ -40,78 +42,126 @@ git clone https://github.com/tssduarte/dirac-to-21cm.git
 cd dirac-to-21cm
 python3 -m pip install -r requirements.txt
 
-python3 scripts/verifica_hfs.py
-python3 scripts/atividade_nhi.py --demo
+python3 scripts/verifica_hfs.py                      # Tabela 1, A_10 e C
+python3 scripts/atividade_nhi.py --demo              # perfil sintético
+python3 scripts/atividade_nhi.py --linha plano       # linha (a) da Tabela 2
+python3 scripts/atividade_nhi.py --linha intermediaria   # linha (b)
+python3 scripts/extract_hi4pi_sightlines.py          # Figura 6 e Tabela 2
 ```
 
-`verifica_hfs.py` não depende de dados externos e reproduz a Tabela 1 em
-segundos — é a verificação mais rápida de que a instalação funciona.
-
-O modo `--demo` usa um perfil sintético e serve para auditar o encadeamento de
-unidades. Com um espectro real:
-
-```bash
-python3 scripts/atividade_nhi.py --fits caminho/espectro.fits
-python3 scripts/atividade_nhi.py --fits caminho/cubo.fits --ra 276.42 --dec -12.33
-```
-
-Num cubo, `--ra` e `--dec` são obrigatórios: o pixel central do tile não é a
-linha de visada da tabela.
+Nenhum desses comandos exige baixar dados. `verifica_hfs.py` não depende de
+dados externos e roda em segundos. O modo `--demo` usa um perfil sintético e
+serve para auditar o encadeamento de unidades.
 
 ## Dados do HI4PI
 
-Os cubos não entram no repositório (~250 MB cada). São produtos públicos do
-levantamento HI4PI ([CDS J/A+A/594/A116](https://cdsarc.cds.unistra.fr/viz-bin/qcat?J/A+A/594/A116),
-pasta `CUBES/EQ2000`):
+Os dois espectros usados no artigo acompanham o repositório:
 
-- `CAR_D14.fits` — linha de visada do plano galáctico
-- `CAR_D09.fits` — linha de visada a latitude intermediária
+| Arquivo | Linha de visada | Origem |
+|---|---|---|
+| `data/espectro_plano.csv` | (a) $(l,b)=(19{,}0^\circ, 0{,}0^\circ)$ | recorte `CAR_D14.fits`, pixel (56, 224) |
+| `data/espectro_latitude_intermediaria.csv` | (b) $(272{,}4^\circ, 42{,}4^\circ)$ | recorte `CAR_D09.fits`, pixel (133, 192) |
 
-Coloque-os em `data/` (ou defina `HI4PI_DATA_DIR` / `--data-dir`) e rode:
+Cada arquivo tem 23 kB e traz os 933 canais do cubo, com o cabeçalho de
+proveniência. Os índices de pixel contam a partir de zero. O eixo espectral está como o cubo o distribui, em m s⁻¹
+(`CTYPE3 = VRAD`), e não em km s⁻¹: a conversão continua a ser tarefa de
+quem usa o dado. Os 143 canais sem dado aparecem como `nan`.
+
+Os cubos não entram no repositório. Cada recorte tem 264 MB, acima do limite
+de 100 MB por arquivo do GitHub. São produtos públicos do levantamento HI4PI,
+distribuídos pelo CDS no catálogo J/A+A/594/A116, pasta `CUBES/EQ2000`:
+
+<https://doi.org/10.26093/cds/vizier.35940116>
+
+Para refazer a extração a partir deles, coloque `CAR_D14.fits` e
+`CAR_D09.fits` em `data/` (ou use `--data-dir`, ou `HI4PI_DATA_DIR`):
 
 ```bash
-python3 scripts/extract_hi4pi_sightlines.py
+python3 scripts/extract_hi4pi_sightlines.py --fonte cubos
+python3 scripts/extract_hi4pi_sightlines.py --fonte cubos --salvar-espectros
 ```
 
-Saídas: `figuras/espectros_hi4pi.pdf`, `figuras/espectros_hi4pi_orientacao.pdf`
-e `figuras/hi4pi_numeros.tex`.
+A segunda forma regrava os dois arquivos de `data/`. Os espectros versionados
+coincidem com os cubos em $5\times10^{-7}$ K, e as duas origens produzem as
+mesmas macros em `figuras/hi4pi_numeros.tex`.
 
-O PDF `espectros_hi4pi.pdf` é o gabarito da Figura 6. A hachura e o número da
-caixa usam os mesmos canais, na janela $[-180, 180]$ km s$^{-1}$.
-`espectros_hi4pi_orientacao.pdf` repete a figura com essa janela, a caixa e o
-valor de $\mathcal{C}$ em azul `#1A528C` (orientação da revisão; não é a cor
-do rascunho Frontline). As macros em `hi4pi_numeros.tex` são o gabarito
-numérico da Tabela 2, já com `\VminJanela` e `\VmaxJanela`.
+Ao usar esses dados, cite HI4PI Collaboration (2016), A&A 594, A116.
 
-## Convenção de velocidade
+## Janela, linha de base e ruído
 
-O eixo espectral é convertido pela **convenção rádio**,
+A integral e a hachura da figura usam os mesmos canais, na janela
+$[-180, 180]$ km s⁻¹ (`--vmin`, `--vmax`), que contém 279 canais. Dos 933
+canais de cada recorte, 790 são válidos, entre $-518$ e $+499$ km s⁻¹.
+
+A linha de base é a do levantamento (`--linha-de-base nenhuma`). O roteiro
+mede, nos 511 canais válidos fora da janela, a média e o rms:
+
+| Linha | média fora da janela | rms | ruído propagado | resíduo de linha de base |
+|---|---|---|---|---|
+| (a) plano | $+2{,}8$ mK | 83 mK | 1,80 K km s⁻¹ (0,015 %) | $+1{,}0$ K km s⁻¹ (0,008 %) |
+| (b) latitude intermediária | $-0{,}9$ mK | 45 mK | 0,96 K km s⁻¹ (0,37 %) | $-0{,}3$ K km s⁻¹ (0,12 %) |
+
+O ruído propagado é $\sigma_{\mathrm{rms}}\,\Delta v\,\sqrt{N}$ e supõe canais
+independentes. A resolução de 1,49 km s⁻¹, maior que a separação de
+1,29 km s⁻¹, eleva esse valor. `--linha-de-base constante` subtrai a média
+fora da janela e desloca a integral pelo resíduo da última coluna.
+
+## Etapa 3: comparação com o mapa do HI4PI
+
+O mapa de $N_{\mathrm{HI}}$ do levantamento (`NHI_HPX.fits`, 604 MB, no mesmo
+catálogo do CDS) é lido com `--mapa-nhi`. Os valores do mapa nas duas linhas
+de visada estão em `data/nhi_mapa_hi4pi.csv`, de modo que a comparação roda
+sem o mapa:
+
+| Linha | nosso / mapa, pixel mais próximo | nosso / mapa, média em 5′ |
+|---|---|---|
+| (a) plano | 0,999 | 1,008 |
+| (b) latitude intermediária | 0,985 | 1,002 |
+
+O mapa é construído do mesmo cubo, com a mesma constante e no limite
+opticamente fino. O acordo verifica a extração, a janela e as unidades. Não
+testa a opacidade, que exige absorção contra uma fonte de contínuo.
+
+## Convenção de velocidade e constante
+
+O eixo espectral segue a **convenção rádio**,
 
 $$v = c\,(\nu_0-\nu)/\nu_0,$$
 
 a mesma adotada pelo HI4PI e distinta da convenção óptica
-$v = c\,(\nu_0-\nu)/\nu$. Os cubos CAR entregam `CTYPE3 = VRAD` em
-m s⁻¹; os roteiros leem `CUNIT3` e convertem para km s⁻¹ antes de integrar.
-A integral cobre só a janela $[-180, 180]$ km s$^{-1}$. $\mathcal{C}$ é o
-valor calculado em `constantes.py` ($g_e = 2$); $1{,}823\times 10^{18}$ aparece
-só na comparação impressa por `verifica_hfs.py`. Uma ordem de grandeza de
-$N_{\mathrm{HI}}$ fora de $10^{19}$ a alguns $10^{22}$ cm⁻² costuma indicar
-erro nessa conversão. O acordo com o mapa de $N_{\mathrm{HI}}$ do próprio
-HI4PI testa a extração, a janela e as unidades.
+$v = c\,(\nu_0-\nu)/\nu$. Os recortes CAR já trazem a velocidade radial, em
+m s⁻¹. Os roteiros leem `CUNIT3` e convertem para km s⁻¹ antes de integrar.
+O $\nu_0$ usado em qualquer operação cinemática é o medido: o derivado no
+artigo difere em $+56$ ppm, o que deslocaria o zero da escala em 16,8 km s⁻¹,
+ou 13 canais.
+
+$A_{10}$ é calculado pela Eq. (54) do artigo com $g_e=2$ e vale
+$2{,}8689\times10^{-15}$ s⁻¹. A avaliação direta de $\mathcal{C}$ dá
+$1{,}8225\times10^{18}$. O valor adotado no artigo e em todos os roteiros é
+$1{,}823\times10^{18}$ cm⁻² (K km s⁻¹)⁻¹, o convencional da literatura e o que
+o HI4PI usa no seu mapa. A diferença é 0,03 %.
+
+Um $N_{\mathrm{HI}}$ fora de $10^{19}$ a $5\times10^{22}$ cm⁻² costuma indicar
+erro na conversão de m s⁻¹ para km s⁻¹: lido sem converter, o eixo leva a
+linha (b) a $4{,}8\times10^{23}$ cm⁻².
+
+## Figuras
+
+`figuras/espectros_hi4pi.pdf` é o gabarito da Figura 6.
+`figuras/espectros_hi4pi_orientacao.pdf` repete a figura com a janela, a caixa
+e o valor de $\mathcal{C}$ em azul `#1A528C`, para orientar a revisão.
+`figuras/hi4pi_numeros.tex` é o gabarito numérico da Tabela 2.
 
 ## Depósito no Zenodo
 
-Esta árvore, na etiqueta `v1.1.1`, é a versão a depositar. O DOI ainda não
-existe: ele é atribuído pelo Zenodo no momento da publicação, e não deve ser
-inventado. A etiqueta `v1.1.0` ficou com a lista de autores anterior.
+A etiqueta `v1.2.0` é a versão a depositar. O DOI ainda não existe: ele é
+atribuído pelo Zenodo no momento da publicação.
 
-1. A lista de autores está em `CITATION.cff` e `.zenodo.json`.
-2. No Zenodo, habilite o repositório GitHub (ou envie um *New upload* apontando
-   para a etiqueta `v1.1.1`). A licença já está em `LICENSE` e em `.zenodo.json`.
-3. Publique. Substitua o placeholder `10.5281/zenodo.XXXXXXX` do artigo pelo
-   DOI que o Zenodo devolver.
+1. No Zenodo, habilite o repositório GitHub, ou envie um *New upload* com a
+   etiqueta `v1.2.0`. A licença está em `LICENSE` e em `.zenodo.json`.
+2. Publique e substitua o DOI provisório do artigo pelo que o Zenodo devolver.
 
 ## Licença
 
 Código sob licença MIT (ver `LICENSE`). Figuras e material didático sob
-CC BY 4.0.
+CC BY 4.0. Os espectros em `data/` são dados do HI4PI.

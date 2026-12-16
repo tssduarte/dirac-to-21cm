@@ -4,12 +4,13 @@ title: "dirac-to-21cm"
 abstract: >-
   Scripts that reproduce the numerical results and the HI4PI 21 cm
   figure of the article "From the Dirac equation to the 21 cm line".
-  Spectral axis in the radio convention; N_HI = C ∫ T_B dv.
+  Spectral axis in the radio convention; N_HI = C ∫ T_B dv. Includes
+  the two HI4PI spectra used in the article.
 type: software
 url: "https://github.com/tssduarte/dirac-to-21cm"
 repository-code: "https://github.com/tssduarte/dirac-to-21cm"
-version: "1.1.1"
-date-released: "2026-12-11"
+version: "1.2.0"
+date-released: "2026-12-16"
 license: MIT
 authors:
   - family-names: "da Costa Neto"

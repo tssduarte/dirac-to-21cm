@@ -1,5 +1,5 @@
 % gerado por scripts/extract_hi4pi_sightlines.py --- nao editar a mao
-% C = 1.822452e+18  janela [-180, 180] km/s
+% C = 1.8230e+18  janela [-180, 180] km/s  linha de base: nenhuma
 % hachura e integral usam os mesmos canais; invalidos mascarados
 \providecommand{\NhiPlano}{2{,}20\times10^{22}}
 \providecommand{\IntPlano}{1{,}21\times10^{4}}
@@ -16,10 +16,15 @@
 \providecommand{\RaHalo}{170{,}00}
 \providecommand{\DecHalo}{-15{,}00}
 \providecommand{\RazaoNhi}{46}
+% janela, canais e ruido
 \providecommand{\VminJanela}{-180}
 \providecommand{\VmaxJanela}{180}
-% conversao equatorial independente (J2000)
-\providecommand{\RaPlanoConv}{276{,}41}
-\providecommand{\DecPlanoConv}{-12{,}37}
-\providecommand{\RaHaloConv}{170{,}01}
-\providecommand{\DecHaloConv}{-14{,}99}
+\providecommand{\NCanaisJanela}{279}
+\providecommand{\NCanaisValidos}{790}
+\providecommand{\RmsPlano}{83}
+\providecommand{\RmsHalo}{45}
+\providecommand{\RuidoPlano}{0{,}015}
+\providecommand{\RuidoHalo}{0{,}4}
+% Etapa 3: nosso N_HI / mapa do HI4PI
+\providecommand{\RazaoMapaPlano}{1{,}008}
+\providecommand{\RazaoMapaHalo}{1{,}002}

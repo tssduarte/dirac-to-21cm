@@ -1,0 +1,7 @@
+# N_HI do mapa do próprio HI4PI (NHI_HPX.fits) nas duas linhas de visada.
+# Fonte: CDS J/A+A/594/A116, https://doi.org/10.26093/cds/vizier.35940116
+# nhi_pixel: pixel HEALPix mais próximo. nhi_media: média dos pixels
+# a menos de raio_arcmin da direção. Unidade: cm^-2.
+linha,glon_deg,glat_deg,nhi_pixel,dist_arcmin,nhi_media,n_pixels,raio_arcmin
+plano,19.0403,0.0094,2.199559e+22,0.91,2.181104e+22,7,5.0
+intermediaria,272.3995,42.3864,4.821467e+20,2.37,4.742694e+20,7,5.0

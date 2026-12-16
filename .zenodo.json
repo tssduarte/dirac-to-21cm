@@ -1,9 +1,9 @@
 {
   "title": "dirac-to-21cm",
-  "description": "Roteiros que reproduzem os resultados numéricos e a figura HI4PI do artigo sobre a linha de 21 cm. Eixo espectral na convenção rádio; N_HI = C ∫ T_B dv, com C calculado a partir de A_10 (g_e = 2) e janela de velocidade explícita.",
+  "description": "Roteiros que reproduzem os resultados numéricos e a figura HI4PI do artigo sobre a linha de 21 cm. Eixo espectral na convenção rádio; N_HI = C ∫ T_B dv, com A_10 calculado (g_e = 2), C = 1.823e18 e janela de velocidade explícita. Inclui os dois espectros do HI4PI usados no artigo.",
   "upload_type": "software",
   "license": "mit",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "keywords": ["21 cm", "HI4PI", "radio astronomy", "physics education"],
   "creators": [
     {"name": "da Costa Neto, José Crisanto"},
