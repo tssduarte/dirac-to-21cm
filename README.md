@@ -9,7 +9,9 @@ Roteiros que reproduzem os resultados numéricos e a figura observacional de
 > didático da teoria relativística à radioastronomia*. Submetido à Revista
 > Brasileira de Ensino de Física.
 
-A versão `v1.2.0` é a que gera a Tabela 1, a Tabela 2 e a Figura 6 do artigo.
+A versão `v1.2.1` é a que acompanha o artigo ressubmetido. Ela imprime a
+Tabela 1 na ordem do manuscrito e reproduz a Tabela 2 e a Figura 6,
+com os mesmos resultados numéricos da `v1.2.0`.
 
 ## Como citar
 
@@ -20,8 +22,8 @@ A lista de autores do código está em `CITATION.cff` (a mesma de `.zenodo.json`
 @software{dirac21cm,
   title   = {dirac-to-21cm: da equação de Dirac à densidade em coluna de HI},
   year    = {2026},
-  version = {1.2.0},
-  url     = {https://github.com/tssduarte/dirac-to-21cm}
+  version = {1.2.1},
+  url     = {https://github.com/tssduarte/dirac-to-21cm/tree/v1.2.1}
 }
 ```
 
@@ -34,12 +36,14 @@ A lista de autores do código está em `CITATION.cff` (a mesma de `.zenodo.json`
 | `scripts/extract_hi4pi_sightlines.py` | Figura 6 e Tabela 2 |
 | `scripts/hi4pi.py` | leitura, janela, máscara, ruído e comparação com o mapa, comuns aos dois roteiros de dados |
 | `scripts/constantes.py` | $A_{10}$ calculado ($g_e=2$) e o valor único de $\mathcal{C}$ |
+| `scripts/valida_healpix.py` | conferência opcional do índice HEALPix contra `healpy` |
 
 ## Uso
 
 ```bash
 git clone https://github.com/tssduarte/dirac-to-21cm.git
 cd dirac-to-21cm
+git switch --detach v1.2.1
 python3 -m pip install -r requirements.txt
 
 python3 scripts/verifica_hfs.py                      # Tabela 1, A_10 e C
@@ -122,6 +126,25 @@ O mapa é construído do mesmo cubo, com a mesma constante e no limite
 opticamente fino. O acordo verifica a extração, a janela e as unidades. Não
 testa a opacidade, que exige absorção contra uma fonte de contínuo.
 
+### Conferência opcional do índice HEALPix
+
+O mapa usa o ordenamento RING. O repositório calcula o índice do pixel
+que contém a direção em `ang2pix_ring`, para que a atividade não dependa de
+`healpy`. Ao ler o mapa FITS, `nhi_do_mapa` verifica também se o índice
+calculado coincide com a coluna `HPXINDEX` da linha consultada.
+
+```bash
+python3 -m pip install healpy
+python3 scripts/valida_healpix.py
+```
+
+O script compara com `healpy.ang2pix` em cada `NSIDE` de 64 a 2048
+(potências de dois): as duas direções do artigo, 200 mil direções uniformes
+na esfera e 80 mil a até 0,5° dos limites entre os ramos, em
+$|b|\simeq 41{,}810^\circ$. Com a semente fixa do roteiro e `healpy` 1.20.1,
+foram 1.680.012 comparações sem divergências. O teste não requer o mapa
+FITS e `healpy` não faz parte das dependências da atividade.
+
 ## Convenção de velocidade e constante
 
 O eixo espectral segue a **convenção rádio**,
@@ -154,12 +177,23 @@ e o valor de $\mathcal{C}$ em azul `#1A528C`, para orientar a revisão.
 
 ## Depósito no Zenodo
 
-A etiqueta `v1.2.0` é a versão a depositar. O DOI ainda não existe: ele é
-atribuído pelo Zenodo no momento da publicação.
+A etiqueta a depositar é `v1.2.1`. Escolha um dos dois caminhos:
 
-1. No Zenodo, habilite o repositório GitHub, ou envie um *New upload* com a
-   etiqueta `v1.2.0`. A licença está em `LICENSE` e em `.zenodo.json`.
-2. Publique e substitua o DOI provisório do artigo pelo que o Zenodo devolver.
+- **Integração GitHub–Zenodo:** conecte a conta GitHub, habilite o
+  repositório na [integração do Zenodo](https://zenodo.org/account/settings/github/)
+  e depois publique uma *Release* do GitHub usando a etiqueta já existente
+  `v1.2.1`. Só enviar a etiqueta ao GitHub não inicia o depósito. O
+  Zenodo lê os metadados de `.zenodo.json` e disponibiliza o DOI após o
+  processamento. Veja o [guia oficial de arquivamento](https://help.zenodo.org/docs/vcs/archive-software/vcs-upload/).
+- **Depósito manual:** baixe o [arquivo da etiqueta `v1.2.1`](https://github.com/tssduarte/dirac-to-21cm/archive/refs/tags/v1.2.1.zip)
+  e envie-o como *Software*, usando os metadados de `.zenodo.json`. Se já
+  existir um registro desse software, use *New version* nele. Confira a
+  versão e os seis autores antes de publicar. Veja o
+  [guia oficial de depósito](https://help.zenodo.org/docs/deposit/create-new-upload/).
+
+No manuscrito, cite o DOI específico da versão `1.2.1`, não o DOI que
+agrupa todas as versões. O DOI do CDS identifica os dados do HI4PI e
+não substitui o DOI do software.
 
 ## Licença
 

@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.2.1
+
+Versão que acompanha a Tabela 1, a Tabela 2 e a Figura 6 do manuscrito
+ressubmetido. Os resultados numéricos permanecem os da `v1.2.0`.
+
+- `verifica_hfs.py` imprime as seis linhas da Tabela 1 em um único bloco,
+  na ordem do manuscrito: as cinco linhas de modelos e a experimental.
+  As energias, frequências e os desvios arredondados não mudam.
+- A explicação abaixo da tabela mostra por que os termos de Breit
+  (+79,9 ppm) e radiativo (−96,2 ppm) podem superar individualmente o
+  resíduo de +56 ppm e ainda assim se cancelar em parte.
+- `scripts/valida_healpix.py` compara `ang2pix_ring` com `healpy.ang2pix`
+  em seis valores de `NSIDE` de 64 a 2048. Para cada resolução, confere
+  duas direções do artigo, 200 mil direções uniformes na esfera e 80 mil
+  próximas da fronteira entre os ramos. A execução de referência não
+  teve divergências. O teste é opcional e `requirements.txt` não muda.
+- O README documenta a conferência HEALPix e o fluxo de depósito no
+  Zenodo; `CITATION.cff` e `.zenodo.json` identificam a versão `1.2.1`.
+
 ## 1.2.0
 
 Versão que gera a Tabela 1, a Tabela 2 e a Figura 6 do artigo revisto.

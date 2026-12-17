@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Verifica numericamente Delta E_hfs, A_10 e C a partir de constantes CODATA.
 
+A primeira seção reproduz a Tabela 1 do artigo na mesma ordem: os três
+modelos da Eq. (51), as duas linhas que incluem termos omitidos e o valor
+experimental. A segunda seção explica essas duas correções.
+
 A_10 é calculado pela Eq. (54) com g_e = 2 (scripts/constantes.py). O valor
 de C adotado no artigo, 1.823e18, aparece ao lado da avaliação direta.
 """
@@ -28,49 +32,48 @@ m_r = m_e * m_p / (m_e + m_p)
 nu_exp = 1420.405751768e6  # Hz, Hellwig et al.
 
 
-def delta_E_J(g_e_val, use_mr=True):
-    """(2/3) g_e g_p alpha^4 (m^3 / (m_e m_p)) c^2, com m = m_r ou m_e."""
+def delta_E_J(g_e_val, use_mr=True, fator=1.0):
+    """Energia da Eq. (51) com m_r ou m_e e fator de correção opcional."""
     mass = m_r if use_mr else m_e
-    return (2.0 / 3.0) * g_e_val * g_p * alpha ** 4 * mass ** 3 / (m_e * m_p) * c ** 2
+    energia = (2.0 / 3.0) * g_e_val * g_p * alpha ** 4 * mass ** 3 / (m_e * m_p) * c ** 2
+    return energia * fator
 
 
-print("=== desdobramento hiperfino (Tabela 1) ===")
-ppm_final = None
-for label, ge, mr in [
-    ("Dirac puro (g_e=2, m_e)", g_e_dirac, False),
-    ("+ massa reduzida", g_e_dirac, True),
-    ("+ momento anômalo", g_e, True),
-]:
-    dE = delta_E_J(ge, mr)
+def linha(rotulo, dE, experimental=False):
     nu = dE / h
-    ppm_final = (nu - nu_exp) / nu_exp * 1e6
-    print(f"{label:28s}  {dE / e * 1e6:8.5f} ueV   {nu / 1e6:10.3f} MHz"
-          f"   {ppm_final:+7.0f} ppm")
-print(f"{'experimental':28s}  {h * nu_exp / e * 1e6:8.5f} ueV   {nu_exp / 1e6:10.3f} MHz")
+    ppm = (nu - nu_exp) / nu_exp * 1e6
+    desvio = "---" if experimental else f"{ppm:+.0f} ppm"
+    print(f"{rotulo:42s}  {dE / e * 1e6:8.5f}   {nu / 1e6:10.3f}   {desvio:>11s}")
+    return ppm
 
-print("\n=== termos que o modelo omite, em forma fechada ===")
+
+# Termos de forma fechada que a Eq. (51) não contém (Karshenboim 2005).
 gamma = math.sqrt(1.0 - alpha ** 2)
-breit = (1.0 / (gamma * (2.0 * gamma - 1.0)) - 1.0) * 1e6
-radiativo = alpha ** 2 * (math.log(2.0) - 2.5) * 1e6
-print(f"Breit, 1/[gamma(2 gamma - 1)]   {breit:+7.1f} ppm")
-print(f"radiativo, alpha^2 (ln 2 - 5/2) {radiativo:+7.1f} ppm")
-print(f"soma                            {breit + radiativo:+7.1f} ppm")
-print(f"resíduo do modelo               {ppm_final:+7.1f} ppm"
-      "   (menor, em módulo, que cada termo acima)")
+breit = 1.0 / (gamma * (2.0 * gamma - 1.0)) - 1.0
+radiativo = alpha ** 2 * (math.log(2.0) - 2.5)
 
-print("\n=== as duas linhas adicionais da Tabela 1 ===")
-dE_modelo = delta_E_J(g_e, True)
-for label, fator in [
-    ("+ Breit", 1.0 + breit * 1e-6),
-    ("+ Breit + radiativo", 1.0 + (breit + radiativo) * 1e-6),
-]:
-    dE = dE_modelo * fator
-    nu = dE / h
-    print(f"{label:28s}  {dE / e * 1e6:8.5f} ueV   {nu / 1e6:10.3f} MHz"
-          f"   {(nu - nu_exp) / nu_exp * 1e6:+7.0f} ppm")
+print("=== Tabela 1: avaliação numérica da Eq. (51) ===")
+print(f"{'Modelo':42s}  {'dE [ueV]':>8s}   {'nu [MHz]':>10s}   {'Desvio':>11s}")
+linha("Dirac puro (g_e=2, m_r -> m_e)", delta_E_J(g_e_dirac, use_mr=False))
+linha("  + massa reduzida", delta_E_J(g_e_dirac))
+ppm_modelo = linha("  + momento anômalo (g_e=2(1+a_e))", delta_E_J(g_e))
+linha("  + correção relativística de Breit", delta_E_J(g_e, fator=1.0 + breit))
+ppm_final = linha("  + termo radiativo alpha^2(ln2-5/2)",
+                  delta_E_J(g_e, fator=1.0 + (breit + radiativo)))
+linha("Experimental", h * nu_exp, experimental=True)
+
+print("\n=== de onde vêm as duas últimas linhas ===")
+print(f"Breit, 1/[gamma(2 gamma - 1)] - 1    {breit * 1e6:+7.1f} ppm")
+print(f"radiativo, alpha^2 (ln 2 - 5/2)      {radiativo * 1e6:+7.1f} ppm")
+print(f"soma                                 {(breit + radiativo) * 1e6:+7.1f} ppm")
+print(f"resíduo da Eq. (51) sozinha          {ppm_modelo:+7.0f} ppm")
+print("Cada termo supera o resíduo em módulo: ele é um cancelamento parcial")
+print("entre termos ausentes, não uma medida do que falta ao modelo.")
+print(f"Com os dois incluídos o desvio cai para {ppm_final:+.0f} ppm; o restante")
+print("cabe à QED de ordem superior e à estrutura do próton (Karshenboim 2005).")
 
 print("\n=== zero da escala de velocidade ===")
-dv = ppm_final * 1e-6 * c / 1e3
+dv = ppm_modelo * 1e-6 * c / 1e3
 print(f"nu_0 derivado no lugar do medido desloca v em {dv:.1f} km/s"
       f" = {dv / 1.2882:.1f} canais do HI4PI")
 
